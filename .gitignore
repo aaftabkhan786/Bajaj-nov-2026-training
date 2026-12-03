@@ -9,8 +9,5 @@
 **/bin/
 **/obj/
 
-# Nested repository has no remote configured
-/bajaj-evolution-portfolio/
-
 # Contains a local JWT signing secret
 /WebAPI - 3 assignments inside/Bajaj.Corporate/Bajaj.Corporate/Bajaj.Corporate.Events.Api/appsettings.json

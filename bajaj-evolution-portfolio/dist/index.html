@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An independent student portfolio exploring Bajaj Finance, its evolution, products and the values behind its legacy.">
+  <title>Bajaj — A legacy in motion | Learning portfolio</title>
+  <!-- Bootstrap provides the responsive grid; our stylesheet adds the visual design. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <nav class="container nav-inner" aria-label="Main navigation">
+    <a href="#" class="brand" aria-label="Bajaj learning portfolio home"><span class="brand-mark">B</span><span>BAJAJ<span class="brand-sub">A LEARNING PORTFOLIO</span></span></a>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="nav-links">Menu <span>☰</span></button>
+    <div id="nav-links" class="nav-links"><a href="#story">Our story</a><a href="#products">Products</a><a href="#evolution">Evolution</a><a href="#legacy">The legacy</a><a class="nav-cta" href="#vision">The vision <span>↗</span></a></div>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" id="story">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 hero-copy">
+          <p class="eyebrow"><span class="tiny-line"></span> ROOTED IN TRUST. DRIVEN BY POSSIBILITY.</p>
+          <h1>A legacy.<br>A leap forward.<br><span>A million possibilities.</span></h1>
+          <p class="hero-description">From financing the first ride to empowering everyday ambitions. Explore the ideas, innovations, and values behind Bajaj Finance.</p>
+          <div class="hero-actions"><a class="button button-blue" href="#evolution">Explore the journey <span>↗</span></a><a class="text-link" href="#products">Discover products <span>→</span></a></div>
+          <div class="hero-footnote"><span class="status-dot"></span> An independent exploration of a remarkable journey</div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hero-art" aria-label="Illustration of an ascending pathway symbolising progress">
+            <div class="art-grid"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="art-top"><span>THE NEXT CHAPTER</span><span>↗</span></div>
+            <div class="art-title">Progress.<br>Built on <em>trust.</em></div>
+            <div class="stairs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="floating-label"><span class="spark">✧</span><div>Small beginnings.<br><strong>Extraordinary possibilities.</strong></div></div>
+            <div class="art-bottom"><span>1987 — ONWARD</span><span>ALWAYS MOVING FORWARD ↗</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="facts-strip"><div class="container facts-inner"><div><strong>1987</strong><span>The journey begins</span></div><div><strong>2010</strong><span>A new name. A broader purpose.</span></div><div><strong>One belief.</strong><span>Progress starts with possibility.</span></div><a href="#legacy">Discover what drives the journey <span>↗</span></a></div></div>
+
+  <section id="products" class="section-space container">
+    <div class="section-heading"><div><p class="eyebrow">01 / IDEAS THAT ENABLE</p><h2>Built around life's<br><span>next big step.</span></h2></div><p>Different ambitions. Thoughtful solutions.<br>A selection of products that make the<br>story of finance more personal.</p></div>
+    <div class="filters" role="group" aria-label="Filter products"><button class="active" data-filter="all" aria-pressed="true">All products <span>03</span></button><button data-filter="borrow" aria-pressed="false">Borrow</button><button data-filter="save" aria-pressed="false">Save & grow</button></div>
+    <div class="row g-4 product-grid">
+      <div class="col-md-4 product-item" data-category="borrow"><article class="product-card"><div class="product-visual card-visual"><span class="visual-number">01</span><div class="emi-card"><span>BAJAJ FINSERV</span><div class="chip"></div><strong>Possibilities,<br>on your terms.</strong><small>EMI NETWORK CARD · ILLUSTRATION</small></div></div><div class="product-body"><span class="category">EVERYDAY ASPIRATIONS</span><h3>EMI Network Card</h3><p>A way to spread eligible purchases into instalments, from electronics to home appliances.</p><a href="https://www.bajajfinserv.in/emi-network-card-faq" target="_blank" rel="noopener">Explore the product <span>↗</span></a></div></article></div>
+      <div class="col-md-4 product-item" data-category="borrow"><article class="product-card"><div class="product-visual loan-visual"><span class="visual-number">02</span><div class="goal-circle"><span>↗</span></div><span class="goal-tag">YOUR NEXT CHAPTER</span></div><div class="product-body"><span class="category">AMBITIONS IN MOTION</span><h3>Personal loans</h3><p>Finance for personal goals and planned expenses, with repayment through monthly instalments.</p><a href="https://www.bajajfinserv.in/personal-loan" target="_blank" rel="noopener">Explore the product <span>↗</span></a></div></article></div>
+      <div class="col-md-4 product-item" data-category="save"><article class="product-card"><div class="product-visual savings-visual"><span class="visual-number">03</span><div class="growth-bars"><i></i><i></i><i></i><i></i></div><span class="goal-tag">A LITTLE TODAY. A BETTER TOMORROW.</span></div><div class="product-body"><span class="category">TOMORROW, CONSIDERED</span><h3>Fixed deposits</h3><p>A savings product that places money for a chosen tenure at an agreed rate, subject to its terms.</p><a href="https://www.bajajfinserv.in/fixed-deposit" target="_blank" rel="noopener">Explore the product <span>↗</span></a></div></article></div>
+    </div><p class="fine-print">Illustrative product overview, not a ranking or financial advice. Eligibility, fees, risks, and terms apply; consult the official product pages.</p>
+  </section>
+
+  <section id="evolution" class="evolution section-space">
+    <div class="container"><div class="section-heading"><div><p class="eyebrow">02 / MILESTONES IN MOTION</p><h2>New chapters.<br><span>The same conviction.</span></h2></div><p>Every milestone starts with a willingness<br>to imagine what comes next.</p></div>
+    <!-- JavaScript changes this panel when a year button is selected. -->
+    <div class="timeline-tabs" role="group" aria-label="Choose a milestone"><button data-year="1987" class="active" aria-pressed="true">1987<span>The beginning</span></button><button data-year="1998" aria-pressed="false">1998<span>A regulated foundation</span></button><button data-year="2010" aria-pressed="false">2010<span>A new identity</span></button><button data-year="today" aria-pressed="false">Today<span>Possibilities connected</span></button></div>
+    <div class="timeline-panel" aria-live="polite"><div class="timeline-year" id="milestone-year">1987</div><div><span class="category" id="milestone-label">WHERE IT ALL BEGAN</span><h3 id="milestone-title">A first step. A world of potential.</h3><p id="milestone-text">Incorporated on 25 March 1987 as Bajaj Auto Finance Private Limited, the business began with vehicle finance — helping people take their next step.</p><a class="text-link" href="https://www.aboutbajajfinserv.com/finance-about-us" target="_blank" rel="noopener">Read the official story ↗</a></div></div>
+    </div>
+  </section>
+
+  <section id="legacy" class="section-space container"><div class="row g-5 align-items-center"><div class="col-lg-5"><div class="legacy-art"><span class="eyebrow">THE BAJAJ GROUP LEGACY / 1926</span><span class="quote-mark">“</span><p>Purpose gives<br>progress its<br><em>meaning.</em></p><span class="legacy-caption">A design reflection inspired by the Group's values.<br>Not a quotation from its founder.</span></div></div><div class="col-lg-7 legacy-copy"><p class="eyebrow">03 / THE VALUES BEHIND THE VISION</p><h2>Before the enterprise,<br><span>there was an ideal.</span></h2><p>Jamnalal Bajaj founded the Bajaj Group in 1926. His commitment to social reform and service offers a wider context for the Group's business legacy. Bajaj Finance began separately in 1987.</p><div class="value-row"><span>01</span><div><h3>Business with a purpose</h3><p>A founder's belief that enterprise should contribute to society and the nation.</p></div></div><div class="value-row"><span>02</span><div><h3>A legacy of social initiative</h3><p>Established in 1977, the Jamnalal Bajaj Foundation honours work inspired by Gandhian values.</p></div></div><a class="text-link" href="https://www.bajajgroup.company/core-companies/jamnalal-bajaj-foundation/" target="_blank" rel="noopener">Explore the Foundation ↗</a></div></div></section>
+
+  <section id="vision" class="vision"><div class="container"><p class="eyebrow">04 / FROM INSPIRATION TO VISION</p><div class="row g-4"><div class="col-lg-8"><h2>Inspired by a legacy.<br>Learning to build <em>what's next.</em></h2><p>This project turns a story of progress into a web experience.<br>My vision: create thoughtful, accessible digital products that help people move forward.</p></div><div class="col-lg-4 vision-action"><button class="button button-white" id="notes-open">Behind the build <span>↗</span></button><span>HTML · CSS · JAVASCRIPT · BOOTSTRAP</span></div></div><div class="vision-bottom"><span>CURIOUS MIND. PURPOSEFUL CODE.</span><span>LEARN. BUILD. EVOLVE. ↗</span></div></div></section>
+</main>
+<footer class="container"><div class="footer-top"><a href="#" class="brand">BAJAJ <span class="footer-brand-note">/ THE EVOLUTION PROJECT</span></a><a href="#">Back to top ↑</a></div><p>Independent student project for learning purposes. Not affiliated with or endorsed by Bajaj Finance, Bajaj Finserv, or the Bajaj Group. Brand names belong to their respective owners.</p><div class="footer-bottom"><span>Designed to learn. Built to explain.</span><div>Sources: <a href="https://www.aboutbajajfinserv.com/finance-about-us" target="_blank" rel="noopener">Finance history ↗</a><a href="https://www.bajajgroup.company/blog/2026/11/04/remembering-jamnalal-bajaj-the-man-behind-100-years-of-the-bajaj-group/" target="_blank" rel="noopener">Founder legacy ↗</a><a href="https://www.sebi.gov.in/sebi_data/attachdocs/1346904141214.pdf" target="_blank" rel="noopener">Historical filing ↗</a></div></div></footer>
+<!-- A native dialog supports keyboard focus and Escape without another library. -->
+<dialog id="learning-dialog" aria-labelledby="notes-title"><button class="dialog-close" aria-label="Close learning notes">×</button><p class="eyebrow">BEHIND THE BUILD</p><h2 id="notes-title">Simple code.<br>Thoughtful details.</h2><ol><li><strong>HTML is the structure.</strong> Semantic sections, navigation, articles, and a footer organise the content.</li><li><strong>Bootstrap is the grid.</strong> Rows and responsive columns turn three product cards into a single column on small screens.</li><li><strong>CSS is the personality.</strong> Variables control the colours; gradients, transforms, and keyframes create the illustrations and animation.</li><li><strong>JavaScript adds interaction.</strong> Event listeners filter products, update milestones, open this dialog, and toggle the mobile menu.</li></ol><p>See README.md for a trainer presentation guide. No login, payments, or data collection are involved.</p></dialog>
+</body>
+</html>

@@ -1,0 +1,149 @@
+@* @{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+</div> *@
+
+
+@{
+    ViewData["Title"] = "Stride House";
+
+    // Replace these with the actual CategoryId values from your database.
+    var everydayCategoryId = 1;
+    var trainingCategoryId = 2;
+}
+
+<div class="stride-home" id="stride-top">
+    <section class="stride-hero" aria-labelledby="stride-title">
+        <div class="stride-copy">
+            <h1 id="stride-title">Find your <span>stride.</span></h1>
+            <p>Shop everyday sneakers and training shoes.</p>
+
+            <a class="stride-button"
+               asp-area="Products" asp-controller="Home" asp-action="Index">
+                Shop footwear <span aria-hidden="true">→</span>
+            </a>
+            <a class="stride-jump" href="#stride-collections">Browse collections</a>
+        </div>
+
+        <div class="stride-hero-photo">
+            <img src="@Url.Content("~/images/hero.jpg")"
+                 alt="Red sneaker against a red studio backdrop"
+                 width="1100" height="733" fetchpriority="high" />
+        </div>
+    </section>
+
+    <section class="stride-collections" id="stride-collections"
+             aria-labelledby="stride-collections-title">
+        <div class="stride-heading">
+            <h2 id="stride-collections-title">Shop by style</h2>
+            <a asp-area="Products" asp-controller="Home" asp-action="Index">
+                View all footwear
+            </a>
+        </div>
+
+        <div class="stride-grid">
+            <a class="stride-card"
+               asp-area="Products" asp-controller="Home" asp-action="CatWiseProducts"
+               asp-route-id="@everydayCategoryId">
+                <img src="@Url.Content("~/images/everyday.jpg")"
+                     alt="" width="840" height="600" loading="lazy" />
+                <div>
+                    <h3>Everyday sneakers</h3>
+                    <p>Casual pairs for daily wear</p>
+                </div>
+                <span class="stride-arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="stride-card"
+               asp-area="Products" asp-controller="Home" asp-action="CatWiseProducts"
+               asp-route-id="@trainingCategoryId">
+                <img src="@Url.Content("~/images/training.jpg")"
+                     alt="" width="840" height="561" loading="lazy" />
+                <div>
+                    <h3>Training shoes</h3>
+                    <p>Footwear for workouts</p>
+                </div>
+                <span class="stride-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</div>
+
+<style>
+    .stride-home {
+        --stride-ink: #14223d;
+        --stride-muted: #52627c;
+        --stride-blue: #2149ca;
+        max-width: 76rem;
+        margin: clamp(1rem, 3vw, 2.5rem) auto;
+        color: var(--stride-ink);
+    }
+
+    .stride-home :focus-visible { outline: 3px solid var(--stride-blue); outline-offset: 4px; }
+
+    .stride-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+        overflow: hidden;
+        background: #f4f7ff;
+        border: 1px solid #dce4ef;
+        border-radius: 1.5rem;
+        box-shadow: 0 18px 50px rgb(20 34 61 / 8%);
+    }
+
+    .stride-copy { align-self: center; padding: clamp(1.5rem, 5vw, 4.5rem); animation: stride-copy-in 550ms ease-out both; }
+    .stride-home h1, .stride-home h2, .stride-home h3 { margin: 0; font-weight: 800; line-height: 1.05; letter-spacing: -.045em; }
+    .stride-home h1 { font-size: clamp(2.65rem, 6vw, 5.4rem); }
+    .stride-home h1 span { display: block; color: var(--stride-blue); }
+    .stride-copy p { max-width: 32ch; margin: 1rem 0 1.5rem; color: var(--stride-muted); line-height: 1.6; }
+
+    .stride-button {
+        display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; padding: .7rem 1.1rem;
+        color: #fff; background: var(--stride-blue); border-radius: 999px; font-weight: 700; text-decoration: none;
+        transition: background-color 180ms ease;
+    }
+    .stride-button:hover { color: #fff; background: #1737a1; }
+
+    .stride-jump { display: block; width: fit-content; margin-top: .85rem; }
+    .stride-jump, .stride-heading a { color: var(--stride-blue); font-weight: 650; text-underline-offset: .2em; }
+
+    .stride-hero-photo { position: relative; min-height: 27rem; overflow: hidden; background: #c61932; }
+    .stride-hero-photo img, .stride-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .stride-hero-photo img { animation: stride-photo-in 800ms ease-out both; }
+
+    .stride-collections { padding-block: clamp(2.5rem, 6vw, 4.75rem); }
+    .stride-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+    .stride-heading h2 { font-size: clamp(1.8rem, 4vw, 3rem); }
+    .stride-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+    .stride-card {
+        position: relative; display: flex; align-items: end; justify-content: space-between; gap: .75rem; isolation: isolate;
+        min-height: clamp(14rem, 29vw, 22rem); overflow: hidden; padding: clamp(1rem, 3vw, 1.75rem);
+        color: #fff; background: #29364e; border-radius: 1rem; text-decoration: none;
+    }
+    .stride-card img { z-index: -2; transition: transform 350ms ease; }
+    .stride-card::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(transparent 20%, rgb(0 0 0 / 85%)); content: ""; }
+    .stride-card:hover { color: #fff; }
+    .stride-card:hover img, .stride-card:focus-visible img { transform: scale(1.06); }
+    .stride-card h3 { font-size: clamp(1.4rem, 3.5vw, 2.4rem); }
+    .stride-card p { margin: .45rem 0 0; }
+
+    .stride-arrow { display: grid; flex: 0 0 44px; aspect-ratio: 1; place-items: center; color: var(--stride-ink); background: #fff; border-radius: 50%; }
+
+    @@keyframes stride-copy-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @@keyframes stride-photo-in { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+    @@media (max-width: 46rem) {
+        .stride-hero { grid-template-columns: 1fr; }
+        .stride-hero-photo { min-height: 0; aspect-ratio: 4 / 3; }
+    }
+    @@media (max-width: 34rem) { .stride-grid { grid-template-columns: 1fr; } }
+    @@media (prefers-reduced-motion: reduce) {
+        .stride-copy, .stride-hero-photo img, .stride-card img, .stride-button { animation: none; transition: none; }
+        .stride-card:hover img, .stride-card:focus-visible img { transform: none; }
+    }
+</style>

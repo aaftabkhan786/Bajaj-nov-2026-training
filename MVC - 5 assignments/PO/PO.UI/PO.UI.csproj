@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PO.Application\PO.Application.csproj" />
+    <ProjectReference Include="..\PO.Dal\PO.Dal.csproj" />
+    <ProjectReference Include="..\PO.Repository\PO.Repository.csproj" />
+  </ItemGroup>
+
+</Project>

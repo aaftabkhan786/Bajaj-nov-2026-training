@@ -1,0 +1,73 @@
+@Bajaj.Corporate.Events.Api_HostAddress = https://localhost:7139
+
+### Get All Roles
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/v1/Roles
+Accept: application/json
+
+###
+
+### Get Role By Existing ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/v1/Roles/1
+Accept: application/json
+
+###
+
+### Get Role By Another ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/v1/Roles/2
+Accept: application/json
+
+###
+
+### Get Role By Non-Existing ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/v1/Roles/999
+Accept: application/json
+
+
+### Get All Roles
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles?api-version=1.0
+Accept: application/json
+
+###
+
+### Get Role By ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/1?api-version=1.0
+Accept: application/json
+
+###
+
+### Get Role By Another ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/2?api-version=1.0
+Accept: application/json
+
+###
+
+### Get Non-Existing Role
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/999?api-version=1.0
+Accept: application/json
+
+### Get All Roles
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles
+X-Api-Version: 1.0
+Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InlvamFuYUBnbWFpbC5jb20iLCJyb2xlIjoiQWRtaW5pc3RyYXRvciIsIm5iZiI6MTc5NjAyNDE2OSwiZXhwIjoxNzk2MDI3NzY5LCJpYXQiOjE3OTYwMjQxNjl9.ow1FQaAdqya5hSnsg1Zhw7Zl6fg5zL3DvjTQzP97Cctpa2xATfP-TXysgldfwi5lQ5jJw7gv_jaCMgxIiZouFg
+
+###
+
+### Get Role By ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/1
+X-Api-Version: 1.0
+Accept: application/json
+
+###
+
+### Get Role By Another ID
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/2
+X-Api-Version: 1.0
+Accept: application/json
+
+###
+
+### Get Non-Existing Role
+GET {{Bajaj.Corporate.Events.Api_HostAddress}}/api/Roles/999
+X-Api-Version: 1.0
+Accept: application/json

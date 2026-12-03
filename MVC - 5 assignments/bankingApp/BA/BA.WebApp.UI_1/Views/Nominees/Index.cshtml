@@ -1,0 +1,45 @@
+﻿@model List<BA.Entities.Entities.Nominee>
+
+@{
+    ViewData["Title"] = "Nominee List";
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <h1>@ViewData["PageTitle"]</h1>
+    <hr />
+
+    <table class="table table-hover table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nominee Name</th>
+                <th>Relationship</th>
+                <th>Date Of Birth</th>
+                <th>Phone</th>
+                <th>Account Id</th>
+                <th>Created By</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var nominee in Model)
+            {
+                <tr>
+                    <td>@nominee.Id</td>
+                    <td>@nominee.NomineeName</td>
+                    <td>@nominee.Relationship</td>
+                    <td>@nominee.DateOfBirth.ToShortDateString()</td>
+                    <td>@nominee.Phone</td>
+                    <td>@nominee.AccountId</td>
+                    <td>@nominee.CreatedBy</td>
+                    <td>@nominee.CreatedAt</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <h3 class="text-danger">@ViewData["ErrorMessage"]</h3>
+}

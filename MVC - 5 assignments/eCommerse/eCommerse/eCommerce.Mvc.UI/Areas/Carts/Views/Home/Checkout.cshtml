@@ -1,0 +1,186 @@
+@model IEnumerable<YourCartVm>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Checkout";
+    var culture = CultureInfo.GetCultureInfo("en-IN");
+    var items = Model.ToList();
+    var total = items.Sum(item => decimal.Round(decimal.Round((decimal)item.Price, 2, MidpointRounding.AwayFromZero) * (100 - Math.Clamp(item.Discount, 0, 70)) / 100m * item.Quantity, 2, MidpointRounding.AwayFromZero));
+    var formatPrice = (decimal amount) => "₹" + amount.ToString("N2", culture);
+}
+
+<main class="checkout-page" aria-labelledby="checkout-title">
+    <a class="checkout-back" asp-area="Carts" asp-controller="Home" asp-action="YourCart">← Back to cart</a>
+    <header>
+        <p>SECURE CHECKOUT</p>
+        <h1 id="checkout-title">Review your order</h1>
+        <span>Confirm your items and total before continuing.</span>
+    </header>
+
+    <div class="checkout-grid">
+        <section class="checkout-card" aria-label="Order items">
+            <h2>Items (@items.Sum(item => item.Quantity))</h2>
+            @foreach (var item in items)
+            {
+                var picture = item.Picture?.Trim();
+                if (!string.IsNullOrEmpty(picture)
+                    && !picture.StartsWith("~/", StringComparison.Ordinal)
+                    && !picture.StartsWith("/", StringComparison.Ordinal)
+                    && !picture.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                    && !picture.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+                {
+                    picture = "~/" + picture;
+                }
+                var discountedPrice = (decimal)item.Price * (100 - Math.Clamp(item.Discount, 0, 70)) / 100m;
+
+                <article class="checkout-item">
+                    <div class="checkout-image">
+                        @if (!string.IsNullOrEmpty(picture))
+                        {
+                            <img src="@Url.Content(picture)" alt="@item.ProductName" />
+                        }
+                        else
+                        {
+                            <span aria-hidden="true">👟</span>
+                        }
+                    </div>
+                    <div>
+                        <h3>@item.ProductName</h3>
+                        <p>Size @item.Size · Qty @item.Quantity</p>
+                    </div>
+                    <strong>@formatPrice(discountedPrice * item.Quantity)</strong>
+                </article>
+            }
+        </section>
+
+        <aside class="checkout-card checkout-total" aria-labelledby="total-title">
+            <h2 id="total-title">Payment summary</h2>
+            <div class="checkout-total-line"><span>Delivery</span><strong>FREE</strong></div>
+            <div class="checkout-grand"><span>Grand total</span><strong>@formatPrice(total)</strong></div>
+            <div class="checkout-test-notice" role="status">
+                <strong>Learning mode · Razorpay test payments only</strong>
+                <p>Use Razorpay test keys. No live payments are accepted; configure keys with .NET User Secrets or environment variables.</p>
+            </div>
+            @if (ViewBag.RazorpayEnabled == true)
+            {
+                <form id="payment-form">
+                    @Html.AntiForgeryToken()
+                    <button class="checkout-return" id="pay-button" type="submit">Pay @formatPrice(total) with Razorpay</button>
+                </form>
+                <p id="payment-status" class="checkout-payment-status" role="status" aria-live="polite"></p>
+            }
+            else
+            {
+                <div class="checkout-unavailable" role="status">
+                    <strong>Test keys not configured</strong>
+                    <p>Set Razorpay:KeyId (rzp_test_...) and Razorpay:KeySecret in User Secrets or environment variables to enable checkout.</p>
+                </div>
+            }
+            <a class="checkout-return checkout-return-secondary" asp-area="Carts" asp-controller="Home" asp-action="YourCart">Return to your cart</a>
+        </aside>
+    </div>
+</main>
+
+@if (ViewBag.RazorpayEnabled == true)
+{
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        const paymentForm = document.getElementById('payment-form');
+        const payButton = document.getElementById('pay-button');
+        const paymentStatus = document.getElementById('payment-status');
+        const requestToken = paymentForm?.querySelector('input[name="__RequestVerificationToken"]')?.value ?? '';
+
+        if (!paymentForm || !payButton || !paymentStatus) {
+            throw new Error('Checkout controls could not be initialized.');
+        }
+
+        paymentForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            payButton.disabled = true;
+            paymentStatus.textContent = 'Preparing secure test checkout…';
+
+            try {
+                if (typeof Razorpay !== 'function') {
+                    throw new Error('Razorpay could not load. Check your connection and try again.');
+                }
+
+                const orderResponse = await fetch('@Url.Action("CreatePaymentOrder", "Home", new { area = "Carts" })', {
+                    method: 'POST',
+                    headers: { 'RequestVerificationToken': requestToken }
+                });
+                const order = await orderResponse.json().catch(() => ({}));
+                if (!orderResponse.ok) throw new Error(order.message || 'Could not start checkout.');
+
+                const checkout = new Razorpay({
+                    key: order.keyId,
+                    amount: order.amount,
+                    currency: order.currency,
+                    name: 'Learning Store',
+                    description: order.description,
+                    order_id: order.orderId,
+                    prefill: { name: order.name, email: order.email },
+                    handler: async payment => {
+                        paymentStatus.textContent = 'Verifying payment…';
+                        try {
+                            const verificationResponse = await fetch('@Url.Action("VerifyPayment", "Home", new { area = "Carts" })', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'RequestVerificationToken': requestToken
+                                },
+                                body: JSON.stringify(payment)
+                            });
+                            const result = await verificationResponse.json().catch(() => ({}));
+                            if (!verificationResponse.ok) throw new Error(result.message || 'Payment verification failed.');
+                            window.location.assign(result.successUrl);
+                        } catch (error) {
+                            paymentStatus.textContent = error.message;
+                            payButton.disabled = false;
+                        }
+                    },
+                    modal: { ondismiss: () => { paymentStatus.textContent = 'Checkout closed. No payment was confirmed.'; payButton.disabled = false; } }
+                });
+                checkout.on('payment.failed', response => {
+                    paymentStatus.textContent = response.error.description || 'Test payment failed. Please try again.';
+                    payButton.disabled = false;
+                });
+                checkout.open();
+            } catch (error) {
+                paymentStatus.textContent = error.message;
+                payButton.disabled = false;
+            }
+        });
+    </script>
+}
+
+<style>
+    .checkout-page { --checkout-blue: #2874f0; --checkout-ink: #172337; --checkout-muted: #68758a; max-width: 70rem; margin: 2rem auto 4rem; padding: 0 clamp(.85rem, 3vw, 1.5rem); color: var(--checkout-ink); }
+    .checkout-page * { box-sizing: border-box; }
+    .checkout-back { color: var(--checkout-blue); font-weight: 700; text-decoration: none; }
+    .checkout-page > header { margin: 1.4rem 0 1.5rem; }
+    .checkout-page > header p { margin: 0 0 .3rem; color: var(--checkout-blue); font-size: .73rem; font-weight: 800; letter-spacing: .14em; }
+    .checkout-page > header h1 { margin: 0 0 .35rem; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -.04em; }
+    .checkout-page > header span { color: var(--checkout-muted); }
+    .checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 1.25rem; }
+    .checkout-card { padding: 1.25rem; background: #fff; border: 1px solid #e7ebf1; border-radius: 1rem; box-shadow: 0 10px 32px rgb(23 35 55 / 5%); }
+    .checkout-card > h2 { margin: 0 0 1rem; font-size: 1.05rem; font-weight: 800; }
+    .checkout-item { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; align-items: center; gap: .9rem; padding: .85rem 0; border-top: 1px solid #edf0f4; }
+    .checkout-image { display: grid; aspect-ratio: 1; place-items: center; overflow: hidden; background: #f5f7fb; border-radius: .65rem; font-size: 1.8rem; }
+    .checkout-image img { width: 100%; height: 100%; padding: .35rem; object-fit: contain; }
+    .checkout-item h3 { margin: 0; font-size: .98rem; }
+    .checkout-item p { margin: .25rem 0 0; color: var(--checkout-muted); font-size: .85rem; }
+    .checkout-item > strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .checkout-total-line, .checkout-grand { display: flex; justify-content: space-between; gap: .75rem; margin: .8rem 0; }
+    .checkout-total-line strong { color: #13834b; }
+    .checkout-grand { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #cbd3df; font-size: 1.05rem; font-weight: 800; }
+    .checkout-grand strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .checkout-unavailable, .checkout-test-notice { margin-top: 1.1rem; padding: .9rem; color: #714b00; background: #fff5dd; border-radius: .65rem; font-size: .88rem; line-height: 1.5; }
+    .checkout-unavailable p, .checkout-test-notice p { margin: .25rem 0 0; }
+    .checkout-test-notice { color: #16533a; background: #eaf7ef; }
+    .checkout-return { display: flex; width: 100%; min-height: 3rem; align-items: center; justify-content: center; margin-top: 1rem; padding: .7rem 1rem; color: #fff; background: var(--checkout-blue); border: 0; border-radius: .65rem; font: inherit; font-weight: 750; text-decoration: none; cursor: pointer; }
+    .checkout-return:hover { color: #fff; background: #145ac5; }
+    .checkout-return:disabled { opacity: .65; cursor: wait; }
+    .checkout-return-secondary { background: #657187; }
+    .checkout-payment-status { min-height: 1.5rem; color: #714b00; font-size: .88rem; }
+    @@media (max-width: 760px) { .checkout-grid { grid-template-columns: minmax(0, 1fr); } }
+    @@media (max-width: 460px) { .checkout-item { grid-template-columns: 3.8rem minmax(0, 1fr); gap: .7rem; } .checkout-item > strong { grid-column: 2; } }
+</style>

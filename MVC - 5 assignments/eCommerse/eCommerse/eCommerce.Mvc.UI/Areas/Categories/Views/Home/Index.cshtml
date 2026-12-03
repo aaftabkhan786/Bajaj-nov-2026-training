@@ -1,0 +1,267 @@
+@model IEnumerable<Category>
+
+@{
+    ViewData["Title"] = "Shop by Category";
+    var categories = Model?.ToList();
+}
+
+<section class="shop-categories" aria-labelledby="shop-categories-title">
+    <header class="shop-banner">
+        <div>
+            <h1 id="shop-categories-title">Shop by category</h1>
+            <p>Pick a category to browse its products.</p>
+        </div>
+        <span class="shop-banner-art" aria-hidden="true">🛍️</span>
+    </header>
+
+    @if (categories != null && categories.Count > 0)
+    {
+        <ul class="shop-grid">
+            @for (var index = 0; index < categories.Count; index++)
+            {
+                var category = categories[index];
+                var name = string.IsNullOrWhiteSpace(category.CategoryName)
+                    ? "Unnamed category"
+                    : category.CategoryName.Trim();
+                var initial = System.Globalization.StringInfo
+                    .GetNextTextElement(name).ToUpperInvariant();
+                var delay = $"{System.Math.Min(index, 7) * 40}ms";
+
+                <li class="shop-tile" style="--tile-delay: @delay">
+                    <a class="shop-link"
+                       asp-area="Products"
+                       asp-controller="Home"
+                       asp-action="CatWiseProducts"
+                       asp-route-id="@category.CategoryId"
+                       aria-label="Show products in @name">
+                        <div class="shop-tile-art" aria-hidden="true">
+                            <span>@initial</span>
+                        </div>
+
+                        <div class="shop-tile-content">
+                            <span class="shop-category-id">Category @category.CategoryId</span>
+                            <h2>@name</h2>
+
+                            @if (!string.IsNullOrWhiteSpace(category.Description))
+                            {
+                                <p>@category.Description</p>
+                            }
+
+                            <span class="shop-cta">
+                                Show products <span aria-hidden="true">→</span>
+                            </span>
+                        </div>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <p class="shop-empty">There are no categories to browse yet.</p>
+    }
+</section>
+
+<style>
+    .shop-categories {
+        --shop-blue: #1747ad;
+        --shop-yellow: #ffe36b;
+        max-width: 1240px;
+        margin: 2rem auto;
+        padding: clamp(.75rem, 3vw, 1.5rem);
+        color: #18243d;
+        background: #f1f4fa;
+        border-radius: 1rem;
+    }
+
+        .shop-categories .shop-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            padding: clamp(1.25rem, 5vw, 3rem);
+            color: #fff;
+            background: radial-gradient(ellipse at 90% 30%, #3769e2, transparent 65%), var(--shop-blue);
+            border-radius: .875rem;
+        }
+
+            .shop-categories .shop-banner h1 {
+                margin: 0;
+                font-size: clamp(1.75rem, 5vw, 3.25rem);
+                font-weight: 800;
+                letter-spacing: -.04em;
+            }
+
+            .shop-categories .shop-banner p {
+                margin: .5rem 0 0;
+            }
+
+        .shop-categories .shop-banner-art {
+            display: grid;
+            flex: 0 0 auto;
+            width: clamp(2.75rem, 10vw, 6.5rem);
+            aspect-ratio: 1;
+            place-items: center;
+            background: var(--shop-yellow);
+            border-radius: 32%;
+            font-size: clamp(1.25rem, 5vw, 3rem);
+            transform: rotate(-8deg);
+        }
+
+        .shop-categories .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+            gap: 1rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .shop-categories .shop-tile {
+            --tile-bg: #e7efff;
+            --tile-ink: #214b9f;
+            display: flex;
+            min-width: 0;
+            animation: shop-tile-enter 350ms ease-out var(--tile-delay) backwards;
+        }
+
+            .shop-categories .shop-tile:nth-child(4n + 2) {
+                --tile-bg: #fff2cd;
+                --tile-ink: #775000;
+            }
+
+            .shop-categories .shop-tile:nth-child(4n + 3) {
+                --tile-bg: #e0f5eb;
+                --tile-ink: #155c45;
+            }
+
+            .shop-categories .shop-tile:nth-child(4n + 4) {
+                --tile-bg: #f3e7ff;
+                --tile-ink: #673591;
+            }
+
+        .shop-categories .shop-link {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-width: 0;
+            padding: .75rem;
+            color: inherit;
+            background: #fff;
+            border: 1px solid #dce4f0;
+            border-radius: .875rem;
+            text-decoration: none;
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+            .shop-categories .shop-link:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 24px rgb(24 36 61 / 12%);
+            }
+
+            .shop-categories .shop-link:focus-visible {
+                outline: 3px solid var(--shop-blue);
+                outline-offset: 3px;
+            }
+
+        .shop-categories .shop-tile-art {
+            display: grid;
+            min-height: 7rem;
+            place-items: center;
+            color: var(--tile-ink);
+            background: radial-gradient(circle at 50% 35%, #fff, transparent 72%), var(--tile-bg);
+            border-radius: .625rem;
+        }
+
+            .shop-categories .shop-tile-art span {
+                display: grid;
+                width: 3.75rem;
+                aspect-ratio: 1;
+                place-items: center;
+                background: #fff;
+                border-radius: 1rem;
+                box-shadow: 0 5px 14px rgb(24 36 61 / 10%);
+                font-size: 1.75rem;
+                font-weight: 800;
+                transform: rotate(-7deg);
+            }
+
+        .shop-categories .shop-tile-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: .85rem .25rem .25rem;
+            overflow-wrap: anywhere;
+        }
+
+        .shop-categories .shop-category-id {
+            color: #526078;
+            font-size: .8rem;
+        }
+
+        .shop-categories .shop-tile-content h2 {
+            margin: .25rem 0 .5rem;
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .shop-categories .shop-tile-content p {
+            margin: 0 0 .85rem;
+            color: #526078;
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+
+        .shop-categories .shop-cta {
+            display: flex;
+            justify-content: space-between;
+            gap: .5rem;
+            margin-top: auto;
+            padding: .65rem .75rem;
+            color: var(--shop-blue);
+            background: #edf3ff;
+            border-radius: .5rem;
+            font-weight: 700;
+        }
+
+        .shop-categories .shop-link:hover .shop-cta,
+        .shop-categories .shop-link:focus-visible .shop-cta {
+            color: #18243d;
+            background: var(--shop-yellow);
+        }
+
+        .shop-categories .shop-empty {
+            margin: 0;
+            padding: 2rem 1rem;
+            background: #fff;
+            border-radius: .875rem;
+            text-align: center;
+        }
+
+    @@keyframes shop-tile-enter {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .shop-categories .shop-tile {
+            animation: none;
+        }
+
+        .shop-categories .shop-link {
+            transition: none;
+        }
+
+            .shop-categories .shop-link:hover {
+                transform: none;
+            }
+    }
+</style>

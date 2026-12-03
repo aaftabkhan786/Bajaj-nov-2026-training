@@ -1,0 +1,43 @@
+﻿@model List<BA.Entities.Entities.Branch>
+
+@{
+    ViewData["Title"] = "Branch List";
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <h1>@ViewData["PageTitle"]</h1>
+    <hr />
+
+    <table class="table table-hover table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Branch Name</th>
+                <th>IFSC Code</th>
+                <th>Address</th>
+                <th>Phone</th>
+                <th>Created By</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var branch in Model)
+            {
+                <tr>
+                    <td>@branch.Id</td>
+                    <td>@branch.BranchName</td>
+                    <td>@branch.IFSCCode</td>
+                    <td>@branch.Address</td>
+                    <td>@branch.Phone</td>
+                    <td>@branch.CreatedBy</td>
+                    <td>@branch.CreatedAt</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <h3 class="text-danger">@ViewData["ErrorMessage"]</h3>
+}

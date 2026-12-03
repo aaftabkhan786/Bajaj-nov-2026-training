@@ -1,0 +1,361 @@
+@model eCommerce.Domain.Product
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Model?.ProductName ?? "Product details";
+    var india = CultureInfo.GetCultureInfo("en-IN");
+}
+
+@if (Model == null)
+{
+    <section class="shoe-detail">
+        <h1>Product unavailable</h1>
+        <p>We couldn’t find this product.</p>
+    </section>
+}
+else
+{
+    var originalPrice = (decimal)Model.UnitPrice;
+    var discount = Model.Discount >= 0 && Model.Discount <= 70
+        ? Model.Discount
+        : 0;
+    var finalPrice = Math.Round(
+        originalPrice * (100 - discount) / 100m,
+        2,
+        MidpointRounding.AwayFromZero);
+    var hasDiscount = discount > 0 && finalPrice < originalPrice;
+    decimal? rating = new System.Random(Model.ProductId).Next(30, 51) / 10m;
+
+    var picture = Model.Picture?.Trim();
+    if (!string.IsNullOrEmpty(picture)
+        && !picture.StartsWith("~/", StringComparison.Ordinal)
+        && !picture.StartsWith("/", StringComparison.Ordinal)
+        && !picture.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+        && !picture.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+    {
+        picture = "~/" + picture;
+    }
+
+    <article class="shoe-detail" aria-labelledby="shoe-title">
+        <div class="shoe-layout">
+            <div class="shoe-photo">
+                @if (!string.IsNullOrEmpty(picture))
+                {
+                    <img src="@Url.Content(picture)" alt="@Model.ProductName" />
+                }
+                else
+                {
+                    <span>Image unavailable</span>
+                }
+            </div>
+
+            <div class="shoe-content">
+                @if (!string.IsNullOrWhiteSpace(Model.ShoeType))
+                {
+                    <p class="shoe-type">@Model.ShoeType</p>
+                }
+                <h1 id="shoe-title">@Model.ProductName</h1>
+
+                <p class="shoe-rating">
+                    @if (rating is decimal score && score > 0m && score <= 5m)
+                    {
+                        <span class="shoe-rating-score">
+                            <span aria-hidden="true">★</span>
+                            @score.ToString("0.0", india) out of 5
+                        </span>
+                    }
+                    else
+                    {
+                        <span>Not rated yet</span>
+                    }
+                </p>
+
+                <div class="shoe-pricing">
+                    @if (hasDiscount)
+                    {
+                        <div>
+                            <span class="shoe-price-label">Discounted price</span>
+                            <strong class="shoe-price">₹@finalPrice.ToString("N2", india)</strong>
+                        </div>
+                        <div>
+                            <span class="shoe-price-label">Actual price</span>
+                            <s>₹@originalPrice.ToString("N2", india)</s>
+                        </div>
+                        <span class="shoe-discount">@(discount)% off</span>
+                    }
+                    else
+                    {
+                        <div>
+                            <span class="shoe-price-label">Actual price</span>
+                            <strong class="shoe-price">₹@originalPrice.ToString("N2", india)</strong>
+                        </div>
+                    }
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="shoe-description">@Model.Description</p>
+                }
+
+                @if (Model.Quantity > 0)
+                {
+                    <a class="shoe-cart"
+                       asp-area="Carts"
+                       asp-controller="Home"
+                       asp-action="AddToCart"
+                       asp-route-productId="@Model.ProductId">
+                        Add to cart <span aria-hidden="true">→</span>
+                    </a>
+                }
+                else
+                {
+                    <p class="shoe-stock">Out of stock</p>
+                }
+            </div>
+        </div>
+
+        <section class="shoe-specifications" aria-labelledby="shoe-specifications-title">
+            <h2 id="shoe-specifications-title">Product specifications</h2>
+            <dl>
+                <div>
+                    <dt>Made in</dt>
+                    <dd>@Model.MadeIn</dd>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Gender))
+                {
+                    <div>
+                        <dt>Gender</dt>
+                        <dd>@Model.Gender</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Manufacturing date</dt>
+                    <dd>@Model.ManufacturingDate.ToString("dd MMM yyyy", india)</dd>
+                </div>
+                <div>
+                    <dt>Warranty</dt>
+                    <dd>@Model.WarrantyPeriod</dd>
+                </div>
+                <div>
+                    <dt>Return policy</dt>
+                    <dd>@Model.ReturnPolicy</dd>
+                </div>
+            </dl>
+        </section>
+    </article>
+}
+
+<style>
+    .shoe-detail {
+        --shoe-blue: #1747ad;
+        --shoe-text: #16233d;
+        --shoe-muted: #4d5c75;
+        max-width: 72rem;
+        margin: 2rem auto;
+        padding: clamp(1rem, 3vw, 2rem);
+        color: var(--shoe-text);
+        background: #fff;
+        border: 1px solid #dce5f2;
+        border-radius: 1.25rem;
+        box-shadow: 0 12px 36px rgb(22 35 61 / 8%);
+    }
+
+        .shoe-detail .shoe-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            align-items: start;
+            gap: clamp(1.25rem, 4vw, 3rem);
+        }
+
+        .shoe-detail .shoe-photo {
+            position: relative;
+            display: grid;
+            aspect-ratio: 4 / 3;
+            place-items: center;
+            overflow: hidden;
+            color: var(--shoe-muted);
+            background: radial-gradient(ellipse at center, #fff, #eaf1ff);
+            border-radius: 1rem;
+        }
+
+            .shoe-detail .shoe-photo img {
+                position: absolute;
+                inset: 0;
+                box-sizing: border-box;
+                width: 100%;
+                height: 100%;
+                padding: clamp(1rem, 4vw, 2.5rem);
+                object-fit: contain;
+                transition: transform 240ms ease;
+            }
+
+            .shoe-detail .shoe-photo:hover img {
+                transform: scale(1.06);
+            }
+
+        .shoe-detail .shoe-content {
+            overflow-wrap: anywhere;
+            animation: shoe-enter 300ms ease-out;
+        }
+
+        .shoe-detail .shoe-type {
+            margin: 0 0 .45rem;
+            color: var(--shoe-blue);
+            font-weight: 700;
+        }
+
+        .shoe-detail h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -.035em;
+        }
+
+        .shoe-detail .shoe-rating {
+            margin: .85rem 0 1.25rem;
+            color: var(--shoe-muted);
+        }
+
+        .shoe-detail .shoe-rating-score,
+        .shoe-detail .shoe-discount {
+            display: inline-block;
+            padding: .25rem .6rem;
+            color: #12603e;
+            background: #e0f5e8;
+            border-radius: .4rem;
+            font-weight: 700;
+        }
+
+        .shoe-detail .shoe-pricing {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .65rem 1.15rem;
+            padding: 1rem;
+            background: #f1f5ff;
+            border-radius: .75rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .shoe-detail .shoe-price-label {
+            display: block;
+            color: var(--shoe-muted);
+            font-size: .85rem;
+        }
+
+        .shoe-detail .shoe-price {
+            color: var(--shoe-blue);
+            font-size: clamp(1.6rem, 4vw, 2.25rem);
+            font-weight: 800;
+        }
+
+        .shoe-detail .shoe-pricing s,
+        .shoe-detail .shoe-description {
+            color: var(--shoe-muted);
+        }
+
+        .shoe-detail .shoe-description {
+            margin: 1rem 0 0;
+            line-height: 1.65;
+            white-space: pre-line;
+        }
+
+        .shoe-detail .shoe-cart {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            min-height: 48px;
+            max-width: 22rem;
+            margin-top: 1.25rem;
+            padding: .65rem 1rem;
+            color: #302400;
+            background: #ffdb5d;
+            border-radius: .65rem;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+            .shoe-detail .shoe-cart:hover {
+                background: #ffcb36;
+            }
+
+            .shoe-detail .shoe-cart:focus-visible {
+                outline: 3px solid var(--shoe-blue);
+                outline-offset: 3px;
+            }
+
+        .shoe-detail .shoe-stock {
+            margin: 1.25rem 0 0;
+            color: #9a2929;
+            font-weight: 700;
+        }
+
+        .shoe-detail .shoe-specifications {
+            margin-top: 2rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #dce5f2;
+        }
+
+            .shoe-detail .shoe-specifications h2 {
+                margin: 0 0 .85rem;
+                font-size: 1.25rem;
+                font-weight: 750;
+            }
+
+            .shoe-detail .shoe-specifications dl {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+                gap: .75rem;
+                margin: 0;
+            }
+
+                .shoe-detail .shoe-specifications dl > div {
+                    padding: .75rem;
+                    background: #f5f7fb;
+                    border-radius: .55rem;
+                    overflow-wrap: anywhere;
+                }
+
+            .shoe-detail .shoe-specifications dd {
+                margin: .25rem 0 0;
+                color: var(--shoe-muted);
+            }
+
+    @@keyframes shoe-enter {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 44rem) {
+        .shoe-detail .shoe-layout {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .shoe-detail .shoe-cart {
+            max-width: none;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .shoe-detail .shoe-content {
+            animation: none;
+        }
+
+        .shoe-detail .shoe-photo img {
+            transition: none;
+        }
+
+        .shoe-detail .shoe-photo:hover img {
+            transform: none;
+        }
+    }
+</style>    

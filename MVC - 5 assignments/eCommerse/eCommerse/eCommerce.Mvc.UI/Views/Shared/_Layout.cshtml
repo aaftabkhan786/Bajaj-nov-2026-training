@@ -1,0 +1,95 @@
+@using Microsoft.AspNetCore.Identity
+@using eCommerce.Mvc.UI.Data
+@inject SignInManager<ApplicationUser> SignInManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Stride House</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/eCommerce.Mvc.UI.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="store-header" id="store-header">
+        <nav class="store-nav" aria-label="Main navigation">
+            <a class="store-brand" asp-area="" asp-controller="Home" asp-action="Index">Shop Footwear<i>.</i></a>
+
+            <div class="store-links" id="store-links">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-area="Products" asp-controller="Home" asp-action="Index">Shop</a>
+                <a asp-area="Carts" asp-controller="Home" asp-action="YourCart">Cart</a>
+                @if (SignInManager.IsSignedIn(User) && User.IsInRole("Admin"))
+                {
+                    <a asp-area="Customers" asp-controller="Home" asp-action="Index">Customers</a>
+                    <a asp-area="Categories" asp-controller="Home" asp-action="Index">Categories</a>
+                }
+            </div>
+
+            <div class="store-actions" aria-label="Account and shopping actions">
+                <partial name="_LoginPartial.cshtml" />
+                <a class="store-action" asp-area="Carts" asp-controller="Home" asp-action="YourCart" aria-label="Shopping bag">Bag</a>
+            </div>
+
+            <button class="menu-button" type="button" aria-controls="store-links" aria-expanded="false" aria-label="Toggle navigation">
+                <span aria-hidden="true">☰</span>
+            </button>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="stride-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-12 col-lg-4">
+                    <a asp-area="" asp-controller="Home" asp-action="Index"
+                       class="stride-footer-brand">Footwear<span>.</span></a>
+                    <p>Everyday sneakers, rugged boots, and sports shoes.</p>
+                </div>
+
+                <nav class="col-6 col-lg-2" aria-label="Footer navigation">
+                    <h2>Explore</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li>
+                            <a asp-area="Products" asp-controller="Home" asp-action="Index">
+                                Shop footwear
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-controller="Home" asp-action="Privacy">
+                                Privacy policy
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="col-6 col-lg-3">
+                    <h2>Delivery &amp; payment</h2>
+                    <ul class="list-unstyled mb-0">
+                        <li>Free shipping on orders over $180</li>
+                        <li>Multiple payment options</li>
+                    </ul>
+                </div>
+
+                <div class="col-12 col-lg-3">
+                    <h2>Customer support</h2>
+                    <p>Online support available 24/7.</p>
+                </div>
+            </div>
+
+            <div class="stride-footer-bottom">
+                &copy; Developed by Aaftab Khan.
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,311 @@
+@model List<Product>
+
+@{
+    ViewData["Title"] = "Products List";
+
+    var pageTitle = Convert.ToString(ViewBag.PageTitle as object);
+    var pageDescription = Convert.ToString(ViewBag.PageDescription as object);
+    var productCount = Model?.Count ?? 0;
+
+    if (string.IsNullOrWhiteSpace(pageTitle))
+    {
+        pageTitle = "Browse products";
+    }
+}
+
+<section class="product-market" aria-labelledby="product-market-title">
+    <header class="product-market__hero">
+        <h1 id="product-market-title">@pageTitle</h1>
+
+        @if (!string.IsNullOrWhiteSpace(pageDescription))
+        {
+            <p>@pageDescription</p>
+        }
+    </header>
+
+    @if (Model != null && productCount > 0)
+    {
+        <p class="product-market__count">
+            @productCount @(productCount == 1 ? "product" : "products")
+        </p>
+
+        <ul class="product-market__grid">
+            @for (var index = 0; index < Model.Count; index++)
+            {
+                var product = Model[index];
+                var name = string.IsNullOrWhiteSpace(product.ProductName)
+                    ? "Unnamed product"
+                    : product.ProductName.Trim();
+                var picture = product.Picture?.Trim();
+                var delay = $"{Math.Min(index, 7) * 45}ms";
+
+                if (!string.IsNullOrEmpty(picture) &&
+                    !picture.StartsWith("~/", StringComparison.Ordinal) &&
+                    !picture.StartsWith("/", StringComparison.Ordinal) &&
+                    !picture.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+                    !picture.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+                {
+                    picture = "~/" + picture;
+                }
+
+                <li class="product-market__card" style="--entry-delay: @delay">
+                    <div class="product-market__media">
+                        @if (!string.IsNullOrEmpty(picture))
+                        {
+                            <img src="@Url.Content(picture)"
+                                 alt="@name"
+                                 loading="@(index < 4 ? "eager" : "lazy")"
+                                 decoding="async" />
+                        }
+                        else
+                        {
+                            <span>Image unavailable</span>
+                        }
+                    </div>
+
+                    <div class="product-market__body">
+                        <h2>@name</h2>
+
+                        @if (!string.IsNullOrWhiteSpace(product.Description))
+                        {
+                            <p>@product.Description</p>
+                        }
+
+                        <div class="product-market__actions">
+                            <a class="product-market__details"
+                               asp-area="Products"
+                               asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@product.ProductId"
+                               aria-label="View details for @name">
+                                View details
+                            </a>
+
+                            <a class="product-market__cart"
+                               asp-area="Carts"
+                               asp-controller="Home"
+                               asp-action="AddToCart"
+                               asp-route-productId="@product.ProductId"
+                               aria-label="Add @name to cart">
+                                Add to cart
+                            </a>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="product-market__empty">
+            <h2>No products found</h2>
+            <p>There are currently no products to display.</p>
+        </div>
+    }
+</section>
+
+<style>
+    .product-market {
+        --market-blue: #1e49a8;
+        --market-ink: #16233d;
+        --market-muted: #52617a;
+        --market-line: #dce5f2;
+        max-width: 80rem;
+        margin: 2rem auto;
+        padding: clamp(.75rem, 3vw, 1.5rem);
+        color: var(--market-ink);
+        background: #f3f6fc;
+        border-radius: 1.25rem;
+    }
+
+    .product-market__hero {
+        padding: clamp(1.5rem, 5vw, 3.5rem);
+        color: #fff;
+        background: radial-gradient(ellipse at top right, #3769d9, transparent 65%), #153880;
+        border-radius: 1rem;
+    }
+
+        .product-market__hero h1 {
+            margin: 0;
+            font-size: clamp(1.85rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -.04em;
+        }
+
+        .product-market__hero p {
+            max-width: 55ch;
+            margin: .65rem 0 0;
+            color: #edf3ff;
+        }
+
+    .product-market__count {
+        margin: 1.25rem 0 .75rem;
+        color: var(--market-muted);
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+    .product-market__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .product-market__card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: .65rem;
+        background: #fff;
+        border: 1px solid var(--market-line);
+        border-radius: 1rem;
+        transition: box-shadow 180ms ease, border-color 180ms ease;
+        animation: product-market-enter 360ms ease-out var(--entry-delay) backwards;
+    }
+
+        .product-market__card:hover,
+        .product-market__card:focus-within {
+            border-color: #a9bdea;
+            box-shadow: 0 12px 26px rgb(22 35 61 / 10%);
+        }
+
+    .product-market__media {
+        display: grid;
+        aspect-ratio: 4 / 3;
+        place-items: center;
+        overflow: hidden;
+        color: var(--market-muted);
+        background: #fff;
+        border: 1px solid var(--market-line);
+        border-radius: .65rem;
+    }
+
+        .product-market__media img {
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            padding: .75rem;
+            object-fit: contain;
+            transition: transform 220ms ease;
+        }
+
+    .product-market__card:hover img {
+        transform: scale(1.045);
+    }
+
+    .product-market__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: .55rem;
+        padding: .9rem .4rem .4rem;
+        overflow-wrap: anywhere;
+    }
+
+        .product-market__body h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .product-market__body p {
+            margin: 0;
+            color: var(--market-muted);
+            font-size: .9rem;
+            line-height: 1.55;
+        }
+
+    .product-market__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        margin-top: auto;
+        padding-top: .6rem;
+    }
+
+        .product-market__actions a {
+            display: grid;
+            flex: 1 1 5.5rem;
+            min-height: 44px;
+            padding: .5rem;
+            place-items: center;
+            border-radius: .55rem;
+            font-size: .875rem;
+            font-weight: 700;
+            text-align: center;
+            text-decoration: none;
+        }
+
+    .product-market__details {
+        color: var(--market-blue);
+        background: #edf3ff;
+    }
+
+        .product-market__details:hover {
+            color: var(--market-blue);
+            background: #dce8ff;
+        }
+
+    .product-market__cart {
+        color: #312500;
+        background: #ffda5b;
+    }
+
+        .product-market__cart:hover {
+            color: #312500;
+            background: #ffcc36;
+        }
+
+    .product-market__actions a:focus-visible {
+        outline: 3px solid var(--market-blue);
+        outline-offset: 2px;
+    }
+
+    .product-market__empty {
+        margin-top: 1rem;
+        padding: 2rem 1rem;
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--market-line);
+        border-radius: 1rem;
+    }
+
+        .product-market__empty h2 {
+            margin: 0 0 .35rem;
+            font-size: 1.25rem;
+        }
+
+        .product-market__empty p {
+            margin: 0;
+            color: var(--market-muted);
+        }
+
+    @@keyframes product-market-enter {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .product-market__card,
+        .product-market__media img {
+            animation: none;
+            transition: none;
+        }
+
+            .product-market__card:hover img {
+                transform: none;
+            }
+    }
+</style>

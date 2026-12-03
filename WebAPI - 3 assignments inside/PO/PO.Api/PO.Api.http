@@ -1,0 +1,22 @@
+@PO.Api_HostAddress = http://localhost:5148
+
+GET {{PO.Api_HostAddress}}/api/Customers/
+Accept: application/json
+
+###
+GET {{PO.Api_HostAddress}}/api/Customers/1
+Accept: application/json
+
+###
+GET {{PO.Api_HostAddress}}/api/Categories/
+Accept: application/json
+
+###
+GET {{PO.Api_HostAddress}}/api/Categories/1
+Accept: application/json
+
+###
+GET {{PO.Api_HostAddress}}/api/Customers/
+Accept: application/json
+
+###

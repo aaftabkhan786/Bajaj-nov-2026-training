@@ -1,0 +1,9 @@
+{
+    "compilerOptions":{
+        "outDir":"Src",
+        "sourceMap":true,
+        "noEmitOnError":true,
+        "target":"es2025",
+        "strictPropertyInitialization":false
+    }
+}

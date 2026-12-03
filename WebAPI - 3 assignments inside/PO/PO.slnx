@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="ApiVersioningExample/ApiVersioningExample.csproj" Id="acbe3a2c-7476-42f5-a9a2-4caf3e80c1b3" />
+  <Project Path="PO.Api/PO.Api.csproj" />
+  <Project Path="PO.Application/PO.Application.csproj" />
+  <Project Path="PO.Dal/PO.Dal.csproj" />
+  <Project Path="PO.Models/PO.Models.csproj" />
+  <Project Path="PO.Repository/PO.Repositories.csproj" />
+</Solution>

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="BA\BA.Application\BA.Application.csproj" />
+    <Project Path="BA\BA.DAL\BA.DAL.csproj" />
+    <Project Path="BA\BA.Entities\BA.Entities.csproj" />
+    <Project Path="BA\BA.Repository\BA.Repository.csproj" />
+    <Project Path="BA\BA.WebApp.UI_1\BA.WebApp.UI_1.csproj" />
+  </Folder>
+</Solution>

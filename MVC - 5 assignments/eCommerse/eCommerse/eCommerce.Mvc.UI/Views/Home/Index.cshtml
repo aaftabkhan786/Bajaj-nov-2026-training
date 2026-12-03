@@ -1,0 +1,741 @@
+@model IEnumerable<eCommerce.Domain.Product>
+@using eCommerce.Domain
+@{
+    // <h1 class="display-4"> Welcome - @Context.Session.Id</h1>
+    ViewData["Title"] = "Modern Footwear Store";
+
+    var products = Model?.ToList() ?? new List<Product>();
+    var categories = (ViewBag.Categories as IEnumerable<Category>)?.ToList() ?? new List<Category>();
+
+    // Same path logic as the Products list page: Picture is relative to wwwroot unless it is already a full path/URL.
+    string ImgPath(string pic)
+    {
+        var picture = pic?.Trim();
+        if (string.IsNullOrEmpty(picture)) return Url.Content("~/images/no-image.png");
+        if (!picture.StartsWith("~/", StringComparison.Ordinal) &&
+            !picture.StartsWith("/", StringComparison.Ordinal) &&
+            !picture.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+            !picture.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            picture = "~/" + picture;
+        }
+        return Url.Content(picture);
+    }
+    string Img(Product p) => ImgPath(p.Picture);
+    // Category has no picture field, so use the first product image found in that category.
+    string CatImg(Category c) => ImgPath(products.FirstOrDefault(p => p.CategoryId == c.CategoryId && !string.IsNullOrWhiteSpace(p.Picture))?.Picture);
+    double Final(Product p) => Math.Round(p.UnitPrice * (100 - p.Discount) / 100.0, 2);
+    int Count(Category c) => products.Count(p => p.CategoryId == c.CategoryId);
+    string CatName(Product p) => p.Category?.CategoryName ?? categories.FirstOrDefault(c => c.CategoryId == p.CategoryId)?.CategoryName ?? "";
+
+    // Tabs work through the query string (?tab=latest|best|featured), no JavaScript needed.
+    var tab = (Context.Request.Query["tab"].ToString() ?? "").ToLower();
+    if (tab != "latest" && tab != "best" && tab != "featured") tab = "all";
+
+    // Product has no sales data, so "best sellers" = biggest discounts. Swap for real order data later.
+    IEnumerable<Product> shown = tab switch
+    {
+        "latest" => products.OrderByDescending(p => p.ManufacturingDate).Take(8),
+        "best" => products.OrderByDescending(p => p.Discount).Take(8),
+        "featured" => products.Where(p => p.Discount > 0).Take(8),
+        _ => products
+    };
+    var shownList = shown.ToList();
+
+    var topCategories = categories.OrderByDescending(Count).Take(3).ToList();
+    var flashProduct = products.OrderByDescending(p => p.Discount).FirstOrDefault();
+
+    // Flash-sale timer, calculated on the server each time the page loads (ends at midnight).
+    var left = DateTime.Today.AddDays(1) - DateTime.Now;
+}
+
+<style>
+    :root {
+        --fs-green: #0b4a22;
+        --fs-yellow: #fdb813;
+        --fs-bg: #f3f3f3;
+        --fs-ink: #1c1f1d;
+    }
+
+    .fs {
+        color: var(--fs-ink);
+    }
+
+        .fs .text-green {
+            color: var(--fs-green);
+        }
+
+        .fs .btn-green {
+            background: var(--fs-green);
+            color: #fff;
+            border-radius: 50rem;
+            padding: .6rem 1.4rem;
+            font-weight: 600;
+        }
+
+            .fs .btn-green:hover {
+                background: #083a1b;
+                color: #fff;
+            }
+
+        .fs .circle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .fs .circle-green {
+            background: var(--fs-green);
+            color: #fff;
+        }
+
+        .fs .soft-card {
+            background: var(--fs-bg);
+            border-radius: 1.25rem;
+        }
+
+        .fs .pill-count {
+            background: #fff;
+            border-radius: 50rem;
+            padding: .2rem .8rem;
+            font-size: .85rem;
+            display: inline-block;
+        }
+
+            .fs .pill-count b {
+                color: var(--fs-yellow);
+            }
+
+    .fs-hero {
+        background: var(--fs-bg);
+        padding: 3.5rem 0 4rem;
+    }
+
+        .fs-hero h1 {
+            font-size: clamp(2rem,4vw,3rem);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+    .fs-badge {
+        background: #fff;
+        border-radius: 50rem;
+        padding: .4rem 1rem;
+        font-size: .85rem;
+        font-weight: 500;
+        display: inline-flex;
+        gap: .5rem;
+        align-items: center;
+    }
+
+    .fs-avatars span {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: #cfd4cf;
+        border: 2px solid #fff;
+        display: inline-block;
+        margin-left: -10px;
+    }
+
+        .fs-avatars span:first-child {
+            margin-left: 0;
+        }
+
+    .fs-avatars .plus {
+        background: var(--fs-yellow);
+        text-align: center;
+        line-height: 30px;
+        font-weight: 700;
+    }
+
+    /* Swipe / scroll slider (pure CSS) */
+    .fs-slider {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: .75rem;
+        scrollbar-width: thin;
+        scrollbar-color: var(--fs-green) transparent;
+    }
+
+    .fs-room {
+        flex: 0 0 78%;
+        max-width: 340px;
+        scroll-snap-align: start;
+        background: #fff;
+        border-radius: 1.25rem;
+        padding: .75rem;
+    }
+
+        .fs-room img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 1rem;
+            background: var(--fs-bg);
+        }
+
+    .fs-feature {
+        display: flex;
+        gap: .75rem;
+        align-items: center;
+    }
+
+        .fs-feature .ico {
+            width: 42px;
+            height: 42px;
+            border-radius: .75rem;
+            background: #fff7dc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .fs-feature small {
+            color: #6b716c;
+        }
+
+    .fs-cat {
+        position: relative;
+        overflow: hidden;
+        padding: 1.5rem;
+        min-height: 230px;
+    }
+
+        .fs-cat.tall {
+            min-height: 480px;
+        }
+
+        .fs-cat h3 {
+            font-weight: 700;
+            margin: .6rem 0;
+        }
+
+        .fs-cat img {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            max-width: 55%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+
+        .fs-cat.tall img {
+            max-width: 60%;
+            max-height: 80%;
+        }
+
+    .fs-tabs a {
+        border: 1px solid #e3e3e3;
+        border-radius: 50rem;
+        background: #fff;
+        padding: .45rem 1.4rem;
+        font-size: .9rem;
+        color: var(--fs-ink);
+        text-decoration: none;
+    }
+
+        .fs-tabs a.active {
+            background: var(--fs-green);
+            color: #fff;
+            border-color: var(--fs-green);
+        }
+
+    .fs-product .thumb {
+        position: relative;
+        background: var(--fs-bg);
+        border-radius: 1.25rem;
+        aspect-ratio: 1/1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .fs-product .thumb > img {
+            max-width: 78%;
+            max-height: 78%;
+            object-fit: contain;
+        }
+
+    .fs-off {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: var(--fs-green);
+        color: #fff;
+        font-size: .75rem;
+        border-radius: 50rem;
+        padding: .2rem .7rem;
+        z-index: 2;
+    }
+
+    .fs-view {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--fs-ink);
+        text-decoration: none;
+        text-align: center;
+        line-height: 30px;
+        font-size: .85rem;
+        z-index: 2;
+    }
+
+    .fs-cart {
+        top: 50px;
+    }
+
+    .fs-old {
+        text-decoration: line-through;
+        color: #999;
+        margin-left: .35rem;
+        font-weight: 400;
+    }
+
+    .fs-timer {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        background: var(--fs-yellow);
+        border-radius: .75rem;
+        display: flex;
+        justify-content: space-around;
+        padding: .35rem;
+        text-align: center;
+        z-index: 2;
+    }
+
+        .fs-timer b {
+            display: block;
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .fs-timer small {
+            font-size: .65rem;
+        }
+
+    .fs-flash {
+        padding: 3rem;
+    }
+
+        .fs-flash img {
+            max-height: 260px;
+            object-fit: contain;
+        }
+
+    .fs .fs-category-card {
+        display: block;
+        overflow: hidden;
+        padding: 1rem;
+        border-radius: 1.25rem;
+        background: #fff;
+        color: var(--fs-green);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+        .fs .fs-category-card img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: contain;
+            margin-bottom: .75rem;
+        }
+
+        .fs .fs-category-card:hover {
+            text-decoration: underline;
+        }
+
+        .fs .fs-category-card:focus-visible {
+            outline: 2px solid var(--fs-green);
+            outline-offset: 3px;
+        }
+
+    .fs #products {
+        scroll-margin-top: 7rem;
+    }
+
+    .fs #productContainer {
+        row-gap: 1.5rem;
+    }
+
+    .fs .fs-product .thumb {
+        background: #fff;
+    }
+
+        .fs .fs-product .thumb > img {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            padding: 2.75rem 1rem 1rem;
+            object-fit: contain;
+        }
+
+    .fs .fs-product .fs-cart {
+        position: static;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 44px;
+        height: auto;
+        margin-top: .75rem;
+        padding: .5rem .75rem;
+        border: 1px solid #0b4a22;
+        border-radius: .75rem;
+        background: #0b4a22;
+        color: #fff;
+        font-weight: 600;
+        line-height: 1.25;
+        text-decoration: none;
+    }
+
+        .fs .fs-product .fs-cart:hover {
+            background: #083a1b;
+            color: #fff;
+        }
+
+        .fs .fs-product .fs-cart:focus-visible {
+            outline: 2px solid #0b4a22;
+            outline-offset: 3px;
+        }
+
+    .fs .fs-hero {
+        background: linear-gradient(120deg, #f7f3e9, #e6eee5);
+    }
+
+    .fs .stride-hero-title {
+        max-width: 12ch;
+        margin: 0;
+        font-size: clamp(2.75rem, 5vw, 5rem);
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -.045em;
+    }
+
+        .fs .stride-hero-title span {
+            color: var(--fs-green);
+        }
+
+    .fs .stride-hero-description {
+        max-width: 35ch;
+        margin: 1.25rem 0 1.5rem;
+        color: #46534a;
+        font-size: 1.125rem;
+        line-height: 1.6;
+    }
+
+    .fs .stride-hero-cta,
+    .fs .stride-category-link {
+        display: inline-flex;
+        align-items: center;
+        gap: .65rem;
+        min-height: 44px;
+    }
+
+    .fs .stride-hero-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .65rem;
+        margin-top: 1rem;
+    }
+
+    .fs .stride-category-link {
+        padding: .45rem .85rem;
+        border: 1px solid #9bab9f;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--fs-green);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+        .fs .stride-category-link:hover {
+            border-color: var(--fs-green);
+            background: #edf4ed;
+        }
+
+        .fs .stride-hero-cta:focus-visible,
+        .fs .stride-category-link:focus-visible {
+            outline: 2px solid var(--fs-green);
+            outline-offset: 3px;
+        }
+</style>
+
+<div class="fs">
+
+    @* ============ HERO ============ *@
+    <section class="fs-hero">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <div class="stride-hero-copy">
+                        <h1 class="stride-hero-title">
+                            Find your <span>next pair.</span>
+                        </h1>
+
+                        <p class="stride-hero-description">
+                            Everyday sneakers, rugged boots, and sports shoes built for your next move.
+                        </p>
+
+                        <a href="#products" class="btn btn-green stride-hero-cta">
+                            Browse footwear <span aria-hidden="true">&rarr;</span>
+                        </a>
+
+                        @if (categories.Count > 0)
+                        {
+                            <nav class="stride-hero-categories" aria-label="Shop by category">
+                                @foreach (var category in categories)
+                                {
+                                    <a asp-area="Products"
+                                       asp-controller="Home"
+                                       asp-action="Index"
+                                       asp-route-categoryId="@category.CategoryId"
+                                       class="stride-category-link">
+                                        @category.CategoryName
+                                        <span aria-hidden="true">&#8599;</span>
+                                    </a>
+                                }
+                            </nav>
+                        }
+                    </div>
+                </div>
+
+                @if (categories.Count > 0)
+                {
+                    <div class="col-lg-7">
+                        <div class="row g-3">
+                            @foreach (var category in categories.Take(2))
+                            {
+                                <div class="col-sm-6">
+                                    <a asp-area="Products"
+                                       asp-controller="Home"
+                                       asp-action="Index"
+                                       asp-route-categoryId="@category.CategoryId"
+                                       class="fs-category-card">
+                                        <img src="@CatImg(category)" alt="" />
+                                        <span>@category.CategoryName <span aria-hidden="true">&rarr;</span></span>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+   
+    @* ============ CATEGORY SHOWCASE ============ *@
+    @if (topCategories.Any())
+    {
+        var first = topCategories[0];
+       
+    }
+
+    @* ============ PRODUCT COLLECTION ============ *@
+    <section class="container py-5" id="products">
+        <div class="text-center mb-4">
+            <div class="small text-muted">&mdash; Our Products</div>
+            <h2 class="fw-bold">Our <span class="text-green">Products Collections</span></h2>
+            <nav class="fs-tabs d-flex flex-wrap justify-content-center gap-2 mt-3" aria-label="Product filters">
+                <a asp-action="Index" asp-fragment="products" class="@(tab == "all" ? "active" : "")">All Products</a>
+                <a asp-action="Index" asp-route-tab="latest" asp-fragment="products" class="@(tab == "latest" ? "active" : "")">Latest Products</a>
+                <a asp-action="Index" asp-route-tab="best" asp-fragment="products" class="@(tab == "best" ? "active" : "")">Best Sellers</a>
+                <a asp-action="Index" asp-route-tab="featured" asp-fragment="products" class="@(tab == "featured" ? "active" : "")">Featured Products</a>
+            </nav>
+        </div>
+
+        @* ---------------------------------------------------------------------------*@
+        @section Scripts {
+            <script src="~/js/products.js"></script>
+        }
+
+        <div class="row mb-4 g-3">
+
+            <div class="col-md-4">
+                <input type="text"
+                       id="search"
+                       class="form-control"
+                       placeholder="Search products..." />
+            </div>
+
+            <div class="col-md-4">
+                <select id="categoryId" class="form-select">
+
+                    <option value="">All Categories</option>
+
+                    @foreach (var category in ViewBag.Categories)
+                    {
+                        <option value="@category.CategoryId">
+                            @category.CategoryName
+                        </option>
+                    }
+
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <select id="gender" class="form-select">
+                    <option value="">All Genders</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <input type="number"
+                       id="minPrice"
+                       min="0"
+                       class="form-control"
+                       placeholder="Minimum Price" />
+            </div>
+
+            <div class="col-md-4">
+                <input type="number"
+                       id="maxPrice"
+                       min="0"
+                       class="form-control"
+                       placeholder="Maximum Price" />
+            </div>
+
+            <div class="col-md-4">
+                <input type="text"
+                       id="shoeType"
+                       class="form-control"
+                       placeholder="Shoe Type" />
+            </div>
+
+            <div class="col-md-12">
+                <button type="button"
+                        id="applyFilters"
+                        class="btn btn-primary">
+                    Apply Filters
+                </button>
+
+                <button type="button"
+                        id="resetFilters"
+                        class="btn btn-secondary">
+                    Reset Filters
+                </button>
+            </div>
+            <div class="col-md-4 mb-3">
+
+                <label for="sortBy">Sort By</label>
+
+                <select id="sortBy" class="form-select">
+
+                    <option value="">Default Sorting</option>
+
+                    <option value="price_asc">
+                        Price: Low to High
+                    </option>
+
+                    <option value="price_desc">
+                        Price: High to Low
+                    </option>
+
+                    <option value="name_asc">
+                        Name: A to Z
+                    </option>
+
+                    <option value="name_desc">
+                        Name: Z to A
+                    </option>
+
+                    <option value="discount_desc">
+                        Highest Discount
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+        <div class="row" id="productContainer">
+        </div>
+
+        <nav aria-label="Product pagination" class="mt-4">
+            <ul class="pagination justify-content-center"
+                id="paginationContainer">
+            </ul>
+        </nav>
+    </section>
+
+    @* ============ FLASH SALE ============ *@
+    @* @if (flashProduct != null && flashProduct.Discount > 0)
+    {
+        <section class="container pb-5">
+            <div class="soft-card fs-flash">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-7 text-center text-md-start">
+                        <h2 class="fw-bold">Flash <span class="text-green">Sale!</span></h2>
+                        <p class="text-muted">Save @flashProduct.Discount% on @flashProduct.ProductName. Offer ends tonight.</p>
+                        <a asp-area="Products" asp-controller="Home" asp-action="Details" asp-route-id="@flashProduct.ProductId" class="btn btn-green">Shop the sale</a>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <img src="@Img(flashProduct)" alt="@flashProduct.ProductName" class="img-fluid" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    } *@
+    @* ============ FEATURES ============
+    <section class="container py-4">
+        <div class="row g-4 justify-content-between">
+            <div class="col-md-4 fs-feature"><div class="ico">📦</div><div><strong>Free Shipping</strong><br /><small>Free shipping for order above $180</small></div></div>
+            <div class="col-md-4 fs-feature"><div class="ico">💳</div><div><strong>Flexible Payment</strong><br /><small>Multiple secure payment options</small></div></div>
+            <div class="col-md-4 fs-feature"><div class="ico">🎧</div><div><strong>24×7 Support</strong><br /><small>We support online all days.</small></div></div>
+        </div>
+    </section> *@
+
+    @if (flashProduct != null && flashProduct.Discount > 0)
+    {
+        <section class="container py-5" aria-labelledby="stride-sale-title">
+            <div class="stride-sale">
+                <div>
+                    <span class="stride-sale-discount">@flashProduct.Discount% off</span>
+
+                    <h2 id="stride-sale-title">@flashProduct.ProductName</h2>
+
+                    <p class="stride-sale-price">
+                        <span class="visually-hidden">Sale price</span>
+                        <strong>$@(Final(flashProduct).ToString("N2"))</strong>
+                        <span class="visually-hidden">Original price</span>
+                        <del>$@(flashProduct.UnitPrice.ToString("N2"))</del>
+                    </p>
+
+                    <a asp-area="Products" asp-controller="Home" asp-action="Details"
+                       asp-route-id="@flashProduct.ProductId"
+                       class="stride-sale-link">
+                        Shop the deal <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(flashProduct.Picture))
+                {
+                    <div class="stride-sale-photo">
+                        <img src="@Img(flashProduct)" alt="@flashProduct.ProductName"
+                             loading="lazy" decoding="async" />
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+</div>

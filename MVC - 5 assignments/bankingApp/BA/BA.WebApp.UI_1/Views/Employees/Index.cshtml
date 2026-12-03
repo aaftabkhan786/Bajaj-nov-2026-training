@@ -1,0 +1,53 @@
+﻿@model List<BA.Entities.Entities.Employee>
+
+@{
+    ViewData["Title"] = "Employee List";
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <h1>@ViewData["PageTitle"]</h1>
+    <hr />
+
+    <table class="table table-hover table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Employee Code</th>
+                <th>Name</th>
+                <th>Address</th>
+                <th>City</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Date Of Birth</th>
+                <th>Salary</th>
+                <th>Branch Id</th>
+                <th>Created By</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var employee in Model)
+            {
+                <tr>
+                    <td>@employee.Id</td>
+                    <td>@employee.EmployeeCode</td>
+                    <td>@employee.Name</td>
+                    <td>@employee.Address</td>
+                    <td>@employee.City</td>
+                    <td>@employee.Email</td>
+                    <td>@employee.Phone</td>
+                    <td>@employee.DateOfBirth.ToShortDateString()</td>
+                    <td>@employee.Salary</td>
+                    <td>@employee.BranchId</td>
+                    <td>@employee.CreatedBy</td>
+                    <td>@employee.CreatedAt</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <h3 class="text-danger">@ViewData["ErrorMessage"]</h3>
+}

@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Banking Dashboard";
+}
+
+<div class="text-center mb-4">
+    <h1 class="display-5">Banking Management</h1>
+    <p class="lead">View and manage banking records.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Customers" asp-action="Index">Customers</a></div>
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Accounts" asp-action="Index">Accounts</a></div>
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Transactions" asp-action="Index">Transactions</a></div>
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Loans" asp-action="Index">Loans</a></div>
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Cards" asp-action="Index">Cards</a></div>
+    <div class="col-md-4"><a class="btn btn-outline-primary w-100 py-3" asp-controller="Branches" asp-action="Index">Branches</a></div>
+</div>
